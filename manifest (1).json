@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "ሳሚ ዲሽ - የሀበሻ ቀን መቁጠሪያ",
+  "orientation": "any",
+  "scope": "/habesha-calendar",
+  "short_name": "ሀበሻ ካሌንደር",
+  "start_url": "/habesha-calendar",
+  "theme_color": "#ffffff",
+  "description": "ሳሚ ዲሽ - የሀበሻ ቀን መቁጠሪያ እና የቀን ቀያሪ"
+}
