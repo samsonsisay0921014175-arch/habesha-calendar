@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ሳሚ ዲሽ — የሀበሻ ቀን መቁጠሪያ</title>
+<style>
+:root{
+  --bg:#fbf6ee;--surface:#ffffff;--ink:#240d10;--muted:#6e5052;
+  --red:#b3121c;--red-d:#74070e;--gold:#c8962e;--gold-l:#f5df9e;
+  --line:#e7d5ba;--hol:#fdeac2;--sunday:#b3121c;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16080a;--surface:#250f0e;--ink:#f8ece0;--muted:#c7a995;
+    --line:#4a2522;--hol:#4b3210;--gold:#e3b34b;--sunday:#f0b84b;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16080a;--surface:#250f0e;--ink:#f8ece0;--muted:#c7a995;
+  --line:#4a2522;--hol:#4b3210;--gold:#e3b34b;--sunday:#f0b84b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.5 "Noto Sans Ethiopic","Abyssinica SIL","Nyala",system-ui,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.app{max-width:760px;margin:0 auto;padding:14px 14px 28px}
+.top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:14px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.badge{
+  width:62px;height:62px;border-radius:50%;background:#fff;border:3px solid var(--gold);
+  padding:4px;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.18);
+}
+.badge>div{
+  width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,#e52a34,var(--red) 58%,var(--red-d));
+  color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  line-height:1.05;font-weight:900;
+}
+.badge s{text-decoration:none;color:var(--gold-l);font-size:10px}
+.badge b{font-size:15px}
+.badge i{font-style:normal;font-size:9px;letter-spacing:.5px}
+.brand h1{margin:0;font-size:20px;line-height:1.15}
+.brand p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.brand a{color:var(--red);font-weight:700;text-decoration:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand a{color:var(--gold)}}
+.theme-btn{
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:999px;padding:8px 12px;font:600 13px/1 inherit;cursor:pointer;
+}
+.hero{
+  background:linear-gradient(135deg,var(--red-d),var(--red) 62%,#9a131c);
+  color:#fff;border-radius:18px;padding:18px 20px;border-bottom:4px solid var(--gold);
+  display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;
+  box-shadow:0 8px 24px rgba(116,7,14,.22);
+}
+.hero .kicker{font-size:13px;opacity:.92}
+.hero .date{font-size:29px;font-weight:800;line-height:1.15;margin:2px 0}
+.hero .sub{font-size:13px;opacity:.9}
+.clock{text-align:right}
+.clock .t{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.tabs{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:5px;margin:16px 0 12px;
+}
+.tab{
+  border:0;background:transparent;color:var(--muted);font:700 14px/1.2 inherit;
+  padding:10px 8px;border-radius:10px;cursor:pointer;
+}
+.tab.active{background:var(--red);color:#fff}
+.panel{display:none}
+.panel.active{display:block}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 10px}
+.nav h2{margin:0;font-size:19px;text-align:center;flex:1}
+.nav h2 small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+button.btn{
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:10px;padding:8px 13px;font:600 14px/1 inherit;cursor:pointer;min-height:40px;
+}
+button.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.center{text-align:center;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dow{text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:6px 0}
+.dow.sun{color:var(--sunday)}
+.cell{
+  background:var(--surface);border:1px solid var(--line);border-radius:11px;
+  min-height:58px;padding:5px 6px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.cell.blank{visibility:hidden}
+.cell .e{font-size:17px;font-weight:800}
+.cell .g{font-size:11px;color:var(--muted);text-align:right}
+.cell.sun .e{color:var(--sunday)}
+.cell.hol{background:var(--hol);border-color:var(--gold)}
+.cell.today{background:var(--red);border-color:var(--gold);color:#fff}
+.cell.today .e,.cell.today .g{color:#fff}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:15px;margin-top:12px;
+}
+.card h3{margin:0 0 10px;font-size:17px}
+.hol-list{list-style:none;margin:0;padding:0}
+.hol-list li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hol-list li:last-child{border-bottom:0}
+.hol-list b{color:var(--red)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hol-list b{color:var(--gold)}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);flex:1;min-width:110px}
+input,select{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:10px;padding:9px 10px;font:inherit;min-height:42px;
+}
+.out{margin-top:12px;padding:11px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-weight:700}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+footer{margin-top:22px;text-align:center;font-size:13px;color:var(--muted)}
+footer a{color:inherit;font-weight:700}
+@media (max-width:480px){
+  .hero .date{font-size:23px}
+  .clock .t{font-size:23px}
+  .cell{min-height:50px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="badge" aria-hidden="true"><div><s>★</s><b>ሳሚ</b><i>DISH</i></div></div>
+      <div>
+        <h1>የሀበሻ ቀን መቁጠሪያ</h1>
+        <p>Sami Dish · <a href="tel:0911264380">0911 264 380</a></p>
+      </div>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button">ገጽታ ቀይር</button>
+  </header>
+
+  <section class="hero" aria-live="polite">
+    <div>
+      <div class="kicker" id="tWd"></div>
+      <div class="date" id="tDate"></div>
+      <div class="sub" id="tGreg"></div>
+    </div>
+    <div class="clock">
+      <div class="sub">የኢትዮጵያ ሰዓት</div>
+      <div class="t" id="tClock"></div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="calTab" type="button">ቀን መቁጠሪያ</button>
+    <button class="tab" data-tab="convTab" type="button">ቀን ቀያሪ</button>
+    <button class="tab" data-tab="holTab" type="button">በዓላት</button>
+  </nav>
+
+  <section class="panel active" id="calTab">
+    <div class="nav">
+      <button class="btn" id="prevBtn" type="button">‹ ቀዳሚ</button>
+      <h2 id="mTitle"></h2>
+      <button class="btn" id="nextBtn" type="button">ቀጣይ ›</button>
+    </div>
+    <div class="center"><button class="btn primary" id="todayBtn" type="button">ወደ ዛሬ ተመለስ</button></div>
+    <div class="grid" id="dowRow"></div>
+    <div class="grid" id="calGrid"></div>
+    <div class="card">
+      <h3>የዚህ ወር በዓላት</h3>
+      <ul class="hol-list" id="monthHols"></ul>
+    </div>
+  </section>
+
+  <section class="panel" id="convTab">
+    <div class="card">
+      <h3>ከጎርጎርዮሳዊ ወደ ኢትዮጵያ</h3>
+      <div class="row">
+        <label>የጎርጎርዮስ ቀን <input type="date" id="gInput"></label>
+        <button class="btn primary" id="g2eBtn" type="button">ቀይር</button>
+      </div>
+      <div class="out" id="gResult"></div>
+    </div>
+
+    <div class="card">
+      <h3>ከኢትዮጵያ ወደ ጎርጎርዮሳዊ</h3>
+      <div class="row">
+        <label>ቀን <input type="number" id="eDay" min="1" max="30" value="1"></label>
+        <label>ወር <select id="eMonth"></select></label>
+        <label>ዓመት <input type="number" id="eYear" min="1" max="9999"></label>
+        <button class="btn primary" id="e2gBtn" type="button">ቀይር</button>
+      </div>
+      <div class="out" id="eResult"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="holTab">
+    <div class="card">
+      <h3>ቋሚ የኢትዮጵያ በዓላት</h3>
+      <ul class="hol-list" id="allHols"></ul>
+      <p class="note">ማሳሰቢያ፡ እንደ ፋሲካ፣ ረመዳን እና ዒድ ያሉ ተንቀሳቃሽ በዓላት በየዓመቱ እንደ ቀመር ይለያያሉ።</p>
+    </div>
+  </section>
+
+  <footer>ሳሚ ዲሽ (Sami Dish) · ለጥያቄና ሰርቪስ <a href="tel:0911264380">0911 264 380</a></footer>
+</div>
+
+<script>
+const EM = ["መስከረም","ጥቅምት","ኅዳር","ታኅሣሥ","ጥር","የካቲት","መጋቢት","ሚያዝያ","ግንቦት","ሰኔ","ሐምሌ","ነሐሴ","ጳጉሜ"];
+const EME = ["Meskerem","Tikimt","Hidar","Tahsas","Tir","Yekatit","Megabit","Miazia","Ginbot","Sene","Hamle","Nehase","Pagume"];
+const WD = ["እሑድ","ሰኞ","ማክሰኞ","ረቡዕ","ሐሙስ","ዓርብ","ቅዳሜ"];
+const GM = ["ጥር","የካቲት","መጋቢት","ሚያዝያ","ግንቦት","ሰኔ","ሐምሌ","ነሐሴ","መስከረም","ጥቅምት","ኅዳር","ታኅሣሥ"];
+const GME = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const EPOCH = 1723856;
+const HOL = {
+  "1-1": "እንቁጣጣሽ (የኢትዮጵያ አዲስ ዓመት)",
+  "1-17": "መስቀል",
+  "4-29": "ገና (ልደት)",
+  "5-11": "ጥምቀት",
+  "6-23": "የዓድዋ ድል በዓል",
+  "8-27": "የአርበኞች ቀን",
+  "9-20": "ግንቦት 20"
+};
+
+function g2j(y,m,d){
+  const a=Math.floor((14-m)/12),y2=y+4800-a,m2=m+12*a-3;
+  return d+Math.floor((153*m2+2)/5)+365*y2+Math.floor(y2/4)-Math.floor(y2/100)+Math.floor(y2/400)-32045;
+}
+function j2g(j){
+  let a=j+32044,b=Math.floor((4*a+3)/146097),c=a-Math.floor(146097*b/4);
+  let d=Math.floor((4*c+3)/1461),e=c-Math.floor(1461*d/4),m=Math.floor((5*e+2)/153);
+  return {d:e-Math.floor((153*m+2)/5)+1,m:m+3-12*Math.floor(m/10),y:100*b+d-4800+Math.floor(m/10)};
+}
+function e2j(y,m,d){return EPOCH+365+365*(y-1)+Math.floor(y/4)+30*m+d-31;}
+function j2e(j){
+  const r=(j-EPOCH)%1461,n=(r%365)+365*Math.floor(r/1460);
+  return {y:4*Math.floor((j-EPOCH)/1461)+Math.floor(r/365)-Math.floor(r/1460),m:Math.floor(n/30)+1,d:(n%30)+1};
+}
+function dim(y,m){return m<13?30:((y+1)%4===0?6:5);}
+function wd(j){return (j+1)%7;}
+
+const $ = id => document.getElementById(id);
+let now = new Date();
+let tj = g2j(now.getFullYear(),now.getMonth()+1,now.getDate());
+let te = j2e(tj);
+let vy = te.y, vm = te.m;
+
+function renderHero(){
+  now = new Date();
+  tj = g2j(now.getFullYear(),now.getMonth()+1,now.getDate());
+  te = j2e(tj);
+  const g = j2g(tj);
+  $("tWd").textContent = WD[wd(tj)];
+  $("tDate").textContent = `${EM[te.m-1]} ${te.d}, ${te.y} ዓ.ም`;
+  $("tGreg").textContent = `${EME[te.m-1]} · ${GME[g.m-1]} ${g.d}, ${g.y}`;
+  const h = now.getHours(), mi = now.getMinutes();
+  const eh = (h+6)%12 || 12;
+  const period = (h>=6 && h<18) ? "ቀን" : "ሌሊት";
+  $("tClock").textContent = `${eh}:${String(mi).padStart(2,"0")} ${period}`;
+}
+
+function renderMonth(){
+  const n = dim(vy,vm), first = e2j(vy,vm,1), off = wd(first);
+  const g1 = j2g(first), gN = j2g(first+n-1);
+  $("mTitle").innerHTML = `${EM[vm-1]} ${vy} ዓ.ም<small>${EME[vm-1]} · ${GME[g1.m-1]}${g1.m!==gN.m?" – "+GME[gN.m-1]:""} ${gN.y}</small>`;
+  let html = "", list = "";
+  for(let i=0;i<off;i++) html += '<div class="cell blank"></div>';
+  for(let d=1;d<=n;d++){
+    const j = first+d-1, g = j2g(j), w = wd(j), hn = HOL[`${vm}-${d}`];
+    let cls = "cell";
+    if(w===0) cls += " sun";
+    if(hn) cls += " hol";
+    if(j===tj) cls += " today";
+    html += `<div class="${cls}"><span class="e">${d}</span><span class="g">${g.d}${g.d===1?" "+GME[g.m-1].slice(0,3):""}</span></div>`;
+    if(hn) list += `<li><b>${EM[vm-1]} ${d}</b> — ${hn} (${GME[g.m-1]} ${g.d})</li>`;
+  }
+  $("calGrid").innerHTML = html;
+  $("monthHols").innerHTML = list || '<li style="color:var(--muted)">በዚህ ወር ቋሚ በዓል የለም።</li>';
+}
+
+function renderAllHols(){
+  const entries = Object.entries(HOL).map(([k,v])=>{
+    const [m,d] = k.split("-").map(Number);
+    return `<li><b>${EM[m-1]} ${d}</b> (${EME[m-1]} ${d}) — ${v}</li>`;
+  });
+  $("allHols").innerHTML = entries.join("");
+}
+
+document.querySelectorAll(".tab").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");
+    $(btn.dataset.tab).classList.add("active");
+  });
+});
+
+$("themeBtn").addEventListener("click",()=>{
+  const root = document.documentElement;
+  const dark = root.getAttribute("data-theme") === "dark";
+  root.setAttribute("data-theme", dark ? "light" : "dark");
+});
+
+$("dowRow").innerHTML = WD.map((w,i)=>`<div class="dow ${i===0?'sun':''}">${w}</div>`).join("");
+$("eMonth").innerHTML = EM.map((m,i)=>`<option value="${i+1}">${m} (${EME[i]})</option>`).join("");
+$("eYear").value = te.y;
+const pad = n => String(n).padStart(2,"0");
+$("gInput").value = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+
+$("prevBtn").onclick = ()=>{ vm--; if(vm<1){vm=13;vy--;} renderMonth(); };
+$("nextBtn").onclick = ()=>{ vm++; if(vm>13){vm=1;vy++;} renderMonth(); };
+$("todayBtn").onclick = ()=>{ vy=te.y; vm=te.m; renderMonth(); };
+
+$("g2eBtn").onclick = ()=>{
+  const v = $("gInput").value;
+  if(!v){ $("gResult").textContent = "እባክዎ የጎርጎርዮስ ቀን ይምረጡ።"; return; }
+  const [y,m,d] = v.split("-").map(Number);
+  const j = g2j(y,m,d), e = j2e(j);
+  $("gResult").textContent = `${WD[wd(j)]}፣ ${EM[e.m-1]} ${e.d}፣ ${e.y} ዓ.ም (${EME[e.m-1]})`;
+};
+
+$("e2gBtn").onclick = ()=>{
+  const y = +$("eYear").value, m = +$("eMonth").value, d = +$("eDay").value;
+  const maxD = dim(y||1,m);
+  if(!y || !d || d<1 || d>maxD){
+    $("eResult").textContent = `ለዚህ ወር ቀን ከ 1 እስከ ${maxD} መሆን አለበት።`;
+    return;
+  }
+  const j = e2j(y,m,d), g = j2g(j);
+  $("eResult").textContent = `${WD[wd(j)]}፣ ${GME[g.m-1]} ${g.d}, ${g.y}`;
+};
+
+renderHero();
+renderMonth();
+renderAllHols();
+$("g2eBtn").click();
+$("e2gBtn").click();
+setInterval(renderHero, 30000);
+</script>
+</body>
+</html>
